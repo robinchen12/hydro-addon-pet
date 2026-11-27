@@ -1,0 +1,101 @@
+{% extends "layout/basic.html" %}
+{% block content %}
+{% include "pet_style.html" %}
+<div class="pet-wrap">
+  <div class="pet-topbar">
+    <h1 class="section__title" style="margin:0;">⚔️ 宠物对战</h1>
+    <div class="pet-tabs">
+      <a href="{{ url('pet_mine') }}">我的宠物</a>
+      <a href="{{ url('pet_shop') }}">宠物商店</a>
+      <a class="on" href="{{ url('pet_pk') }}">对战大厅</a>
+      <a href="{{ url('pet_rank') }}">排行榜</a>
+    </div>
+    <span class="pet-coin">🪙 今日剩余 {{ left }}/{{ limit }} 场</span>
+  </div>
+
+  {% if not mine %}
+  <div class="section">
+    <div class="section__body pet-empty">
+      <span class="big">🥚</span>
+      <p>你还没有宠物，先去领养一只才能对战。</p>
+      <p style="margin-top:10px;"><a class="pet-btn primary" href="{{ url('pet_shop') }}">去宠物商店 →</a></p>
+    </div>
+  </div>
+  {% else %}
+  <div class="section">
+    <div class="section__header"><h2 class="section__title">我的出战宠物</h2></div>
+    <div class="section__body">
+      <div class="pet-fight">
+        <div class="pet-card {{ mine.rarity }} pet-stage--{{ mine.stageKey }}" style="min-width:240px;">
+          <div class="pet-head">
+            <div class="pet-avatar{% if mine.stageKey == 'mature' %} is-mature{% elif mine.stageKey == 'legend' %} is-legend{% endif %}">{{ mine.icon }}</div>
+            <div class="pet-title">
+              <div class="pet-name">{{ mine.name }} <span class="pet-tag {{ mine.rarity }}">{{ mine.rarityText }}</span> <span class="pet-tag stage">{{ mine.stageBadge }} {{ mine.stageName }}</span></div>
+              <div class="pet-sub">Lv.{{ mine.level }} · 战力 {{ mine.power }}</div>
+              <div class="pet-sub">生命 {{ mine.stats.hp }} / 攻击 {{ mine.stats.atk }} / 防御 {{ mine.stats.def }} / 速度 {{ mine.stats.spd }}</div>
+            </div>
+          </div>
+          {% if mine.weak %}
+          <div class="pet-notice warn" style="margin:0;">状态很差（饿了或没血了），战力大打折扣，先去喂一喂吧。</div>
+          {% endif %}
+        </div>
+      </div>
+      <p class="pet-sub" style="text-align:center;margin-top:12px;">
+        打赢一场奖励 <b>{{ reward }}</b> 枚硬币 + 经验；输了也有少量经验。每打一场会消耗一点饱食度。
+      </p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section__header"><h2 class="section__title">选择对手</h2></div>
+    <div class="section__body">
+      {% if not targets.length %}
+      <div class="pet-empty"><span class="big">🐾</span><p>还没有别人的宠物，过一会儿再来看看。</p></div>
+      {% else %}
+      <div class="pet-grid">
+        {% for t in targets %}
+        <div class="pet-card {{ t.rarity }} pet-stage--{{ t.stageKey }}">
+          <div class="pet-head">
+            <div class="pet-avatar{% if t.stageKey == 'mature' %} is-mature{% elif t.stageKey == 'legend' %} is-legend{% endif %}">{{ t.icon }}</div>
+            <div class="pet-title">
+              <div class="pet-name">{{ t.name }} <span class="pet-tag {{ t.rarity }}">{{ t.rarityText }}</span> <span class="pet-tag stage">{{ t.stageBadge }} {{ t.stageName }}</span></div>
+              <div class="pet-sub">{{ t.speciesName }} · Lv.{{ t.level }} · 战力 {{ t.power }}</div>
+              <div class="pet-sub">胜 {{ t.wins }} / 负 {{ t.losses }}</div>
+            </div>
+          </div>
+          <form method="post" action="{{ url('pet_pk') }}">
+            <input type="hidden" name="petId" value="{{ t._id }}">
+            <button class="pet-btn primary" type="submit"
+              {% if left <= 0 %}disabled title="今天的次数用完了"{% endif %}>
+              发起挑战
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if recent.length %}
+  <div class="section">
+    <div class="section__header"><h2 class="section__title">最近战报</h2></div>
+    <div class="section__body">
+      {% for b in recent %}
+      <div class="pet-bar-row" style="margin-bottom:8px;">
+        <span style="flex:0 0 auto;width:auto;">{{ b.a.icon }} {{ b.a.petName }}</span>
+        <span style="flex:0 0 auto;width:auto;" class="pet-tag">VS</span>
+        <span style="flex:0 0 auto;width:auto;">{{ b.b.icon }} {{ b.b.petName }}</span>
+        <span style="flex:1;color:#888;font-size:12px;">
+          {% if b.winner == 'a' %}左边赢了{% elif b.winner == 'b' %}右边赢了{% else %}打成平手{% endif %}
+          · {{ b.a.uname }} vs {{ b.b.uname }}
+        </span>
+        <a class="pet-btn tiny" href="{{ url('pet_battle', { id: b._id }) }}">看过程</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

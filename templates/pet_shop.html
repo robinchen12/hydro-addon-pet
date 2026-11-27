@@ -1,0 +1,66 @@
+{% extends "layout/basic.html" %}
+{% block content %}
+{% include "pet_style.html" %}
+<div class="pet-wrap">
+  <div class="pet-topbar">
+    <h1 class="section__title" style="margin:0;">🛒 宠物商店</h1>
+    <div class="pet-tabs">
+      <a href="{{ url('pet_mine') }}">我的宠物</a>
+      <a class="on" href="{{ url('pet_shop') }}">宠物商店</a>
+      <a href="{{ url('pet_pk') }}">对战大厅</a>
+      <a href="{{ url('pet_rank') }}">排行榜</a>
+    </div>
+    <span class="pet-coin">🪙 {{ coin }} 硬币</span>
+  </div>
+
+  <div class="pet-notice">
+    用硬币领养宠物。已经有 <b>{{ owned }}/{{ maxPets }}</b> 只。
+    越贵的宠物基础属性越高，但也升得慢；便宜的宠物成长更快，各有各的好。
+  </div>
+
+  <div class="pet-grid">
+    {% for s in species %}
+    <div class="pet-card {{ s.rarity }} pet-stage--baby">
+      <div class="pet-head">
+        <div class="pet-avatar">{{ s.icon }}</div>
+        <div class="pet-title">
+          <div class="pet-name">
+            {{ s.name }}
+            <span class="pet-tag {{ s.rarity }}">{{ s.rarityText }}</span>
+          </div>
+          <div class="pet-sub">{{ s.desc }}</div>
+        </div>
+      </div>
+
+      <div class="pet-evo-line">
+        {% for ic in s.stages %}
+        <span class="pet-evo-step">
+          <b>{{ ic }}</b>
+          <em>{{ stages[loop.index0].name }}</em>
+          <small>Lv.{{ stages[loop.index0].minLevel }}</small>
+        </span>
+        {% if not loop.last %}<span class="pet-evo-arrow">→</span>{% endif %}
+        {% endfor %}
+      </div>
+      <div class="pet-sub" style="text-align:center;margin-top:-4px;">↑ 养大之后会变成这样，越来越厉害</div>
+
+      <div class="pet-stats">
+        <span class="pet-chip">❤️ 生命 <b>{{ s.base.hp }}</b></span>
+        <span class="pet-chip">⚔️ 攻击 <b>{{ s.base.atk }}</b></span>
+        <span class="pet-chip">🛡️ 防御 <b>{{ s.base.def }}</b></span>
+        <span class="pet-chip">💨 速度 <b>{{ s.base.spd }}</b></span>
+      </div>
+
+      <form method="post" action="{{ url('pet_shop') }}" style="display:flex;gap:6px;">
+        <input class="textbox" name="name" maxlength="12" placeholder="给它起个名字（可留空）" style="flex:1;">
+        <input type="hidden" name="species" value="{{ s.key }}">
+        <button class="pet-btn primary" type="submit"
+          {% if coin < s.price %}disabled title="硬币不够"{% endif %}>
+          领养 · {{ s.price }} 🪙
+        </button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

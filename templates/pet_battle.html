@@ -1,0 +1,68 @@
+{% extends "layout/basic.html" %}
+{% block content %}
+{% include "pet_style.html" %}
+<div class="pet-wrap">
+  <div class="pet-topbar">
+    <h1 class="section__title" style="margin:0;">⚔️ 对战详情</h1>
+    <div class="pet-tabs">
+      <a href="{{ url('pet_mine') }}">我的宠物</a>
+      <a href="{{ url('pet_shop') }}">宠物商店</a>
+      <a href="{{ url('pet_pk') }}">对战大厅</a>
+      <a href="{{ url('pet_rank') }}">排行榜</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section__body">
+      <div class="pet-fight">
+        <div class="pet-card{% if battle.a.stageKey %} pet-stage--{{ battle.a.stageKey }}{% endif %}{% if battle.winner == 'a' %} active-pet{% endif %}" style="min-width:250px;">
+          <div class="pet-head">
+            <div class="pet-avatar{% if battle.a.stageKey == 'mature' %} is-mature{% elif battle.a.stageKey == 'legend' %} is-legend{% endif %}">{{ battle.a.icon }}</div>
+            <div class="pet-title">
+              <div class="pet-name">
+                {{ battle.a.petName }}
+                {% if battle.winner == 'a' %}<span class="pet-tag battle">胜</span>{% endif %}
+                {% if battle.a.stageName %}<span class="pet-tag stage">{{ battle.a.stageName }}</span>{% endif %}
+              </div>
+              <div class="pet-sub">{{ battle.a.uname }} · Lv.{{ battle.a.level }}</div>
+              <div class="pet-sub">生命 {{ battle.a.stats.hp }} / 攻击 {{ battle.a.stats.atk }} / 防御 {{ battle.a.stats.def }} / 速度 {{ battle.a.stats.spd }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vs">VS</div>
+
+        <div class="pet-card{% if battle.b.stageKey %} pet-stage--{{ battle.b.stageKey }}{% endif %}{% if battle.winner == 'b' %} active-pet{% endif %}" style="min-width:250px;">
+          <div class="pet-head">
+            <div class="pet-avatar{% if battle.b.stageKey == 'mature' %} is-mature{% elif battle.b.stageKey == 'legend' %} is-legend{% endif %}">{{ battle.b.icon }}</div>
+            <div class="pet-title">
+              <div class="pet-name">
+                {{ battle.b.petName }}
+                {% if battle.winner == 'b' %}<span class="pet-tag battle">胜</span>{% endif %}
+                {% if battle.b.stageName %}<span class="pet-tag stage">{{ battle.b.stageName }}</span>{% endif %}
+              </div>
+              <div class="pet-sub">{{ battle.b.uname }} · Lv.{{ battle.b.level }}</div>
+              <div class="pet-sub">生命 {{ battle.b.stats.hp }} / 攻击 {{ battle.b.stats.atk }} / 防御 {{ battle.b.stats.def }} / 速度 {{ battle.b.stats.spd }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pet-notice" style="margin-top:16px;">
+        结果：
+        {% if battle.winner == 'a' %}<b>{{ battle.a.petName }}</b> 获胜{% elif battle.winner == 'b' %}<b>{{ battle.b.petName }}</b> 获胜{% else %}双方打成平手{% endif %}
+        ，共 {{ battle.rounds }} 回合。
+        {% if battle.reward %}胜者获得 <b>{{ battle.reward }}</b> 枚硬币奖励。{% endif %}
+      </div>
+
+      <div class="pet-log">
+        {% for line in battle.log %}<div>{{ line }}</div>{% endfor %}
+      </div>
+
+      <p style="margin-top:14px;">
+        <a class="pet-btn" href="{{ url('pet_pk') }}">← 回对战大厅</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

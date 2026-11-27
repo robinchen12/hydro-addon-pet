@@ -1,0 +1,8 @@
+{
+  "name": "pet",
+  "version": "0.2.0",
+  "description": "宠物乐园：花硬币买宠物、喂养、对战 PK，用游戏化激励学生",
+  "main": "index.ts",
+  "keywords": ["hydrooj", "pet", "game", "宠物"],
+  "license": "AGPL-3.0"
+}

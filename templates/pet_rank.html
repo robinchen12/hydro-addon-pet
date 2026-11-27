@@ -1,0 +1,62 @@
+{% extends "layout/basic.html" %}
+{% block content %}
+{% include "pet_style.html" %}
+<div class="pet-wrap">
+  <div class="pet-topbar">
+    <h1 class="section__title" style="margin:0;">🏆 宠物排行榜</h1>
+    <div class="pet-tabs">
+      <a href="{{ url('pet_mine') }}">我的宠物</a>
+      <a href="{{ url('pet_shop') }}">宠物商店</a>
+      <a href="{{ url('pet_pk') }}">对战大厅</a>
+      <a class="on" href="{{ url('pet_rank') }}">排行榜</a>
+    </div>
+  </div>
+
+  <div class="pet-notice">
+    按「战力」排序 —— 战力 = 等级 + 四维状态综合算出来的，所以<b>经常喂、状态好的宠物排得更前</b>。
+  </div>
+
+  <div class="section">
+    <div class="section__body no-padding">
+      {% if not pets.length %}
+      <div class="pet-empty"><span class="big">🐾</span><p>还没有人养宠物，快来当第一个吧。</p></div>
+      {% else %}
+      <table class="data-table">
+        <colgroup>
+          <col class="col--rank" style="width:64px">
+          <col style="width:64px">
+          <col>
+          <col style="width:110px">
+          <col style="width:110px">
+          <col style="width:90px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>#</th><th></th><th>宠物</th><th>等级</th><th>战力</th><th>战绩</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in pets %}
+          <tr class="{% if p.stageKey %}pet-stage--{{ p.stageKey }}{% endif %}" {% if p.uid == myUid %}style="background:rgba(47,111,237,.08);"{% endif %}>
+            <td>
+              {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}
+            </td>
+            <td style="font-size:26px;line-height:1;" title="{{ p.stageName }}">{{ p.icon }}</td>
+            <td>
+              <b>{{ p.name }}</b>
+              <span class="pet-tag {{ p.rarity }}">{{ p.rarityText }}</span>
+              <span class="pet-tag stage">{{ p.stageBadge }} {{ p.stageName }}</span>
+              <div class="pet-sub">{{ p.speciesName }} · {{ udict[p.uid] or '' }}</div>
+            </td>
+            <td>Lv.{{ p.level }}{% if p.maxLevel %} ★{% endif %}</td>
+            <td><b>{{ p.power }}</b></td>
+            <td>{{ p.wins }} 胜 {{ p.losses }} 负</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

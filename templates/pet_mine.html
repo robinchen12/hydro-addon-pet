@@ -1,0 +1,145 @@
+{% extends "layout/basic.html" %}
+{% block content %}
+{% include "pet_style.html" %}
+<div class="pet-wrap">
+  <div class="pet-topbar">
+    <h1 class="section__title" style="margin:0;">🐾 我的宠物</h1>
+    <div class="pet-tabs">
+      <a class="on" href="{{ url('pet_mine') }}">我的宠物</a>
+      <a href="{{ url('pet_shop') }}">宠物商店</a>
+      <a href="{{ url('pet_pk') }}">对战大厅</a>
+      <a href="{{ url('pet_rank') }}">排行榜</a>
+    </div>
+    <span class="pet-coin">🪙 {{ coin }} 硬币</span>
+  </div>
+
+  {% if upLevel %}
+  <div class="pet-levelup">
+    <span class="big">🎉</span>
+    <div>
+      {%- for p in pets -%}
+      {%- if p.level == upLevel -%}
+      升级啦！<b>{{ p.name }}</b> 现在到了 <b>Lv.{{ p.level }}</b>，
+      形态：<span class="stage">{{ p.stageBadge }} {{ p.stageName }}</span>
+      {%- if p.isFinalStage -%}　已经是最强的「传说」形态了，快带它去对战大厅试试！{%- else -%}　继续喂它，还会变成更厉害的样子！{%- endif -%}
+      {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if not pets.length %}
+  <div class="section">
+    <div class="section__body pet-empty">
+      <span class="big">🥚</span>
+      <p>你还没有宠物呢。</p>
+      <p style="margin-top:10px;">
+        <a class="pet-btn primary" href="{{ url('pet_shop') }}">去宠物商店领养一只 →</a>
+      </p>
+    </div>
+  </div>
+  {% else %}
+  <div class="pet-notice">
+    宠物会随着时间变饿、变脏、心情变差（<b>不登录也会掉</b>），喂饱了才能发挥全部战力。
+    最多可以养 {{ maxPets }} 只，同时只有 1 只「出战」。
+    <br>
+    每只宠物有 4 个成长形态：<b>🌱 幼年 → 🌿 成长 → 💎 成熟 → 👑 传说</b>，升级就会变身、越变越强。
+  </div>
+
+  <div class="pet-grid">
+    {% for p in pets %}
+    <div class="pet-card {{ p.rarity }} pet-stage--{{ p.stageKey }}{% if p.active %} active-pet{% endif %}">
+
+      <div class="pet-hero{% if p.isFinalStage %} has-crown{% endif %}">
+        <div class="pet-orb"></div>
+        {% if p.stageIndex >= 1 %}<span class="pet-spark s1">✨</span><span class="pet-spark s2">✨</span>{% endif %}
+        {% if p.stageIndex >= 2 %}<span class="pet-spark s3">⭐</span><span class="pet-spark s4">⭐</span>{% endif %}
+        <div class="pet-hero-badges">
+          <span class="pet-stage-badge">{{ p.stageBadge }} {{ p.stageName }}</span>
+          <span class="pet-lv-badge">Lv.{{ p.level }}</span>
+        </div>
+        <div class="pet-face{% if p.stageKey == 'mature' %} is-mature{% elif p.stageKey == 'legend' %} is-legend{% endif %}">{{ p.icon }}</div>
+      </div>
+
+      <div class="pet-title">
+        <div class="pet-name">
+          {{ p.name }}
+          <span class="pet-tag {{ p.rarity }}">{{ p.rarityText }}</span>
+          {% if p.active %}<span class="pet-tag battle">出战中</span>{% endif %}
+          {% if p.weak %}<span class="pet-tag weak">虚弱</span>{% endif %}
+        </div>
+        <div class="pet-sub">
+          {{ p.speciesName }} · 战力 <b>{{ p.power }}</b>{% if p.maxLevel %} · 满级 🎖{% endif %}
+        </div>
+        <div class="pet-sub">胜 {{ p.wins }} / 负 {{ p.losses }} / 平 {{ p.draws }}</div>
+      </div>
+
+      <div class="pet-stats">
+        <span class="pet-chip">❤️ 生命 <b>{{ p.stats.hp }}</b></span>
+        <span class="pet-chip">⚔️ 攻击 <b>{{ p.stats.atk }}</b></span>
+        <span class="pet-chip">🛡️ 防御 <b>{{ p.stats.def }}</b></span>
+        <span class="pet-chip">💨 速度 <b>{{ p.stats.spd }}</b></span>
+      </div>
+
+      <div class="pet-bars">
+        <div class="pet-bar-row">
+          <span>饱食</span><span class="pet-bar bar-hunger"><i style="width:{{ p.hunger }}%"></i></span><span>{{ p.hunger }}</span>
+        </div>
+        <div class="pet-bar-row">
+          <span>心情</span><span class="pet-bar bar-mood"><i style="width:{{ p.mood }}%"></i></span><span>{{ p.mood }}</span>
+        </div>
+        <div class="pet-bar-row">
+          <span>清洁</span><span class="pet-bar bar-clean"><i style="width:{{ p.clean }}%"></i></span><span>{{ p.clean }}</span>
+        </div>
+        <div class="pet-bar-row">
+          <span>生命</span><span class="pet-bar bar-health"><i style="width:{{ p.health }}%"></i></span><span>{{ p.health }}</span>
+        </div>
+        <div class="pet-bar-row wide">
+          <span>经验</span><span class="pet-bar bar-exp"><i style="width:{{ p.expPercent }}%"></i></span>
+          <span>{% if p.expNeed %}{{ p.exp }}/{{ p.expNeed }}{% else %}满{% endif %}</span>
+        </div>
+      </div>
+
+      <div class="pet-evo{% if p.isFinalStage %} is-max{% endif %}">
+        {% if p.isFinalStage %}
+        👑 已是「传说」形态 —— 最终进化，超厉害！
+        {% else %}
+        🌱 升到 Lv.{{ p.nextStageLevel }} 就会进化变身！
+        {% endif %}
+      </div>
+
+      <div class="pet-actions">
+        {% if not p.active %}
+        <form method="post" action="{{ url('pet_active', { id: p._id }) }}">
+          <button class="pet-btn" type="submit">出战</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url('pet_release', { id: p._id }) }}"
+              onsubmit="return confirm('确定放生「{{ p.name }}」吗？放生后就找不回来了。');">
+          <button class="pet-btn warn" type="submit">放生</button>
+        </form>
+      </div>
+
+      {% if items.length %}
+      <div class="pet-actions">
+        {% for it in items %}
+        <form method="post" action="{{ url('pet_feed', { id: p._id }) }}">
+          <input type="hidden" name="item" value="{{ it.key }}">
+          <button class="pet-btn tiny" type="submit" title="{{ it.desc }} {{ it.price }} 硬币">
+            {{ it.icon }} {{ it.name }} · {{ it.price }}
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <form method="post" action="{{ url('pet_rename', { id: p._id }) }}" style="display:flex;gap:6px;">
+        <input class="textbox" name="name" value="{{ p.name }}" maxlength="12" style="flex:1;">
+        <button class="pet-btn tiny" type="submit">改名</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
